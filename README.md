@@ -18,13 +18,13 @@ the *Brutus* Sherlock: spotting a failed→success login burst from a single sou
 
 ```bash
 # Console summary
-python bruteforce_detector.py samples/auth.log
+python bruteforce_detector.py samples/auth.log --year 2026
 
 # Full markdown incident report
-python bruteforce_detector.py samples/auth.log --report report.md
+python bruteforce_detector.py samples/auth.log --year 2026 --report report.md
 
 # Tune sensitivity: 10 failures within 30 seconds
-python bruteforce_detector.py samples/auth.log --threshold 10 --window 30
+python bruteforce_detector.py samples/auth.log --year 2026 --threshold 10 --window 30
 ```
 
 ### Example output
@@ -72,3 +72,14 @@ pytest -q
 
 ---
 *Part of my cybersecurity portfolio — [github.com/OscarArevaloSec](https://github.com/OscarArevaloSec).*
+
+## Evidence accuracy update
+
+Correlation now groups by host and source IP. A success must follow a threshold-sized
+failure burst within the window and involve an account targeted by that burst.
+This includes a possible password-spray sequence; it is a lead, not confirmed compromise.
+The is_compromise API name is retained for compatibility. IPv6, host, original
+time, and line number are retained. Use --year for yearless logs and optionally
+--offset-minutes for an explicit fixed timezone offset. Split logs spanning years
+or offset changes. Mixed known/unknown timezones fail explicitly. Ignored lines are counted.
+Exit 0: no detection in parsed events; 1: detection; 2: input error; 3: no supported events.
